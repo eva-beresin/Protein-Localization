@@ -1,9 +1,9 @@
 # Protein-Localization
 Subcellular Protein Localization via Fluorescence Microscopy
 
-This project implements a complete high-performance Machine Learning pipeline designed to classify sub-cellular protein locations (specifically targeting **Mitochondria** and **Nucleoli**) using fluorescent microscopy images. 
+A machine learning pipeline that classifies sub-cellular protein locations (specifically targeting **Mitochondria** and **Nucleoli**) from 4-channel fluorescence microscopy images. 
 
-It features parallelized feature extraction, statistical spatial profiling, co-localization analysis, and a Random Forest Classifier evaluated using Stratified K-Fold cross-validation.
+It uses parallelized feature extraction, statistical spatial profiling, co-localization analysis, and a Random Forest Classifier evaluated using Stratified K-Fold cross-validation.
 
 ---
 
@@ -16,7 +16,7 @@ The project utilizes 4-channel immunofluorescence microscopy images. Each protei
 *   **`_green.png`**: Target Protein of interest
 
 ### Directory Hierarchy
-Ensure your Google Drive has the following structure:
+Expected Google Drive layout:
 My Drive/ └── BMED3201_Projects/ └── Protein_Localization/ ├── training_labels.csv # Contains 'sample_id', 'Mitochondria', 'Nucleoli' └── protein_loc_project_data/ # Folder containing raw *.png images
 
 
@@ -25,7 +25,7 @@ My Drive/ └── BMED3201_Projects/ └── Protein_Localization/ ├──
 ## Methodology & Pipeline
 
 ### 1. High-Speed Local Copying
-Because loading thousands of files directly from Google Drive during execution can be extremely slow due to I/O bottlenecks, the pipeline copies the entire image directory to the local Colab temporary runtime SSD (`/content/protein_loc_project_data`) before processing.
+Reading thousands of images directly from Google Drive is slow, so the pipeline first copies the entire image directory to the local Colab temporary runtime SSD (`/content/protein_loc_project_data`) before processing.
 
 ### 2. Parallelized Feature Extraction
 For each sample, the pipeline extracts **27 spatial and intensity-based features**:
@@ -42,7 +42,7 @@ This is processed concurrently across all available system cores using Python's 
     *   `1`: Target protein is in Nucleoli only
     *   `2`: Target protein is present in both organelles
 *   **Model**: Random Forest Classifier (`n_estimators=300`)
-*   **Validation**: 5-Fold Stratified Cross-Validation to guarantee stable, un-biased metrics.
+*   **Validation**: 5-Fold Stratified Cross-Validation for performance estimates.
 *   **Inference**: Fits on the complete labeled set, generates predictions on the unlabeled test samples, and saves the output back to Google Drive as `predicted_protein_labels.csv`.
 
 ---
